@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PRO 3D STUDIO | 頂級客製化建模</title>
+  <style>
+    /* 這裡保持您原本的高級黑金特效與 CSS，為節省版面未全部重複，請保留原本的 <style> 內容 */
+    :root { --bg-dark: #0A0B0E; --gold-main: #D4AF37; --gold-hover: #F3E5AB; --glass-bg: rgba(15, 17, 21, 0.7); --glass-border: rgba(212, 175, 55, 0.2); --text-main: #F8F9FA; --text-muted: #8A92A3; }
+    body { font-family: 'Helvetica Neue', 'Optima', '微軟正黑體', sans-serif; margin: 0; padding: 20px; min-height: 100vh; display: flex; justify-content: center; align-items: center; background-color: var(--bg-dark); color: var(--text-main); overflow-x: hidden; }
+    #bgCanvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; }
+    .container { background: var(--glass-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--glass-border); padding: 50px 45px; border-radius: 16px; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.05); max-width: 600px; width: 100%; box-sizing: border-box; position: relative; z-index: 1; }
+    .container::before { content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 60%; height: 2px; background: linear-gradient(90deg, transparent, var(--gold-main), transparent); }
+    .header-text { text-align: center; margin-bottom: 40px; }
+    .header-text h2 { margin: 0 0 10px 0; font-size: 26px; font-weight: 400; letter-spacing: 4px; text-transform: uppercase; color: var(--gold-main); }
+    .header-text p { color: var(--text-muted); font-size: 14px; letter-spacing: 1px; margin: 0; }
+    .form-group { margin-bottom: 25px; }
+    label.field-title { display: block; margin-bottom: 12px; font-weight: 500; color: #D1D5DB; font-size: 14px; letter-spacing: 1px; }
+    .required-mark { color: var(--gold-main); margin-left: 4px; }
+    .optional-mark { color: #4B5563; font-size: 12px; margin-left: 4px; }
+    input[type="text"], textarea { width: 100%; padding: 15px 16px; border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; box-sizing: border-box; font-size: 15px; background: rgba(0, 0, 0, 0.4); color: #FFF; transition: all 0.3s ease; font-family: inherit; }
+    input[type="text"]::placeholder, textarea::placeholder { color: #4B5563; }
+    input[type="text"]:focus, textarea:focus { outline: none; border-color: var(--gold-main); background: rgba(0, 0, 0, 0.6); box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.2); }
+    .radio-button-group { display: flex; flex-wrap: wrap; gap: 12px; }
+    .radio-button-group input[type="radio"] { display: none; }
+    .radio-button-group label { flex: 1 1 calc(50% - 12px); padding: 14px; text-align: center; background: transparent; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 8px; cursor: pointer; font-size: 14px; color: var(--text-muted); transition: all 0.3s ease; box-sizing: border-box; user-select: none; letter-spacing: 1px; }
+    .radio-button-group label:hover { border-color: rgba(212, 175, 55, 0.5); color: #FFF; }
+    .radio-button-group input[type="radio"]:checked + label { background: rgba(212, 175, 55, 0.15); border-color: var(--gold-main); color: var(--gold-main); }
+    input[type="file"] { width: 100%; padding: 10px 0; font-size: 13px; color: var(--text-muted); }
+    input[type="file"]::file-selector-button { padding: 10px 20px; border-radius: 6px; border: 1px solid var(--gold-main); background: transparent; color: var(--gold-main); cursor: pointer; transition: all 0.3s; margin-right: 15px; letter-spacing: 1px; font-size: 12px; }
+    input[type="file"]::file-selector-button:hover { background: var(--gold-main); color: var(--bg-dark); }
+    .submit-btn { width: 100%; padding: 18px; background: var(--gold-main); color: var(--bg-dark); border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; margin-top: 15px; letter-spacing: 3px; text-transform: uppercase; }
+    .submit-btn:hover { box-shadow: 0 0 20px rgba(212, 175, 55, 0.4); transform: translateY(-2px); background: var(--gold-hover); }
+    .submit-btn:disabled { background: #374151; color: #9CA3AF; cursor: not-allowed; box-shadow: none; transform: none; }
+    .message { margin-top: 25px; text-align: center; font-size: 14px; display: none; padding: 15px; border-radius: 8px; letter-spacing: 1px; }
+    .success { color: var(--gold-main); background: rgba(212, 175, 55, 0.1); border: 1px solid var(--gold-main); }
+    .error { color: #EF4444; background: rgba(239, 68, 68, 0.1); border: 1px solid #EF4444; }
+    #loading { display: none; text-align: center; color: var(--gold-main); margin-top: 20px; font-size: 13px; letter-spacing: 2px; }
+    @media (max-width: 480px) { .container { padding: 35px 25px; } .radio-button-group label { flex: 1 1 100%; } .header-text h2 { font-size: 22px; } }
+  </style>
+</head>
+<body>
+
+  <canvas id="bgCanvas"></canvas>
+
+  <div class="container">
+    <div class="header-text">
+      <h2>PRO 3D STUDIO</h2>
+      <p>Bespoke 3D Modeling Service</p>
+    </div>
+    
+    <form id="orderForm" onsubmit="event.preventDefault(); handleFormSubmit();">
+      <div class="form-group">
+        <label class="field-title" for="customerName">貴賓姓名 / 稱呼 <span class="required-mark">*</span></label>
+        <input type="text" id="customerName" name="customerName" required placeholder="請輸入您的姓名">
+      </div>
+      <div class="form-group">
+        <label class="field-title" for="phone">聯絡方式 <span class="required-mark">*</span></label>
+        <input type="text" id="phone" name="phone" required placeholder="請填寫 Email 或電話">
+      </div>
+      <div class="form-group">
+        <label class="field-title">3D 建模類型 <span class="required-mark">*</span></label>
+        <div class="radio-button-group">
+          <input type="radio" id="type1" name="modelType" value="真人等身/半身建模" required><label for="type1">真人等身 / 半身</label>
+          <input type="radio" id="type2" name="modelType" value="寵物3D還原"><label for="type2">寵物 3D 還原</label>
+          <input type="radio" id="type3" name="modelType" value="動漫角色/VTuber"><label for="type3">動漫角色 / VTuber</label>
+          <input type="radio" id="type4" name="modelType" value="產品零件/工業模型"><label for="type4">產品零件 / 工業</label>
+          <input type="radio" id="type5" name="modelType" value="其他客製化"><label for="type5">專屬客製化需求</label>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="field-title" for="notes">詳細需求描述 <span class="optional-mark">(選填)</span></label>
+        <textarea id="notes" name="notes" rows="4" placeholder="若有特定的風格、精度或其他細節要求，請在此說明..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="field-title" for="photo">上傳參考照片 <span class="optional-mark">(選填)</span></label>
+        <input type="file" id="photo" name="photo" accept="image/png, image/jpeg, image/webp" onchange="checkFileSize(this)">
+        <small style="color:#4B5563; display:block; margin-top:8px;">* 支援 JPG, PNG 格式 (限 5MB 內)</small>
+      </div>
+      <button type="submit" id="submitBtn" class="submit-btn">送出預約評估</button>
+      <div id="loading">資料安全傳輸中，請稍候...</div>
+      <div id="resultMessage" class="message"></div>
+    </form>
+  </div>
+
+  <script>
+    /* =========================================
+       背景 3D 連線動畫 (維持不變)
+       ========================================= */
+    const canvas = document.getElementById('bgCanvas');
+    const ctx = canvas.getContext('2d');
+    let width, height, particles;
+    function initCanvas() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      particles = [];
+      let particleCount = Math.floor((width * height) / 12000); 
+      for(let i = 0; i < particleCount; i++) particles.push(new Particle());
+    }
+    class Particle {
+      constructor() {
+        this.x = Math.random() * width; this.y = Math.random() * height;
+        this.vx = (Math.random() - 0.5) * 0.8; this.vy = (Math.random() - 0.5) * 0.8;
+        this.radius = Math.random() * 2 + 1;
+      }
+      update() {
+        this.x += this.vx; this.y += this.vy;
+        if(this.x < 0 || this.x > width) this.vx *= -1;
+        if(this.y < 0 || this.y > height) this.vy *= -1;
+      }
+      draw() {
+        ctx.beginPath(); ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(212, 175, 55, 0.6)'; ctx.fill();
+      }
+    }
+    function animate() {
+      requestAnimationFrame(animate); ctx.clearRect(0, 0, width, height);
+      for(let i = 0; i < particles.length; i++) {
+        particles[i].update(); particles[i].draw();
+        for(let j = i + 1; j < particles.length; j++) {
+          let dx = particles[i].x - particles[j].x, dy = particles[i].y - particles[j].y;
+          let distance = Math.sqrt(dx * dx + dy * dy);
+          if(distance < 120) {
+            ctx.beginPath(); ctx.strokeStyle = `rgba(212, 175, 55, ${1 - distance/120})`;
+            ctx.lineWidth = 0.8; ctx.moveTo(particles[i].x, particles[i].y); ctx.lineTo(particles[j].x, particles[j].y); ctx.stroke();
+          }
+        }
+      }
+    }
+    window.addEventListener('resize', initCanvas); initCanvas(); animate();
+
+    /* =========================================
+       【全新】前後端分離 API 傳輸邏輯
+       ========================================= */
+    // ⚠️ 請將下方的網址，替換成您剛剛重新部署得到的 Google Apps Script 網址 ⚠️
+    const API_URL = "https://script.google.com/macros/s/AKfycbzhGT-K3UUn8bQyQwMwbkwQu_yxmiu0EWaQbHMF6ohYG3t-fqt55kDDrRevvsIVsXTKpw/exec"; 
+
+    function checkFileSize(input) {
+      if (input.files && input.files[0] && input.files[0].size / 1024 / 1024 > 5) {
+        alert("您選擇的圖片超過 5MB，為確保傳輸品質，請選擇較小的圖片！");
+        input.value = ""; 
+      }
+    }
+
+    // 將圖片轉為 Base64 格式的非同步函數
+    function toBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = error => reject(error);
+      });
+    }
+
+    async function handleFormSubmit() {
+      const form = document.getElementById('orderForm');
+      const name = form.customerName.value.trim();
+      const phone = form.phone.value.trim();
+      const type = form.modelType.value;
+      const notes = form.notes.value.trim();
+      const fileInput = form.photo;
+      
+      if(!name || !phone || !type) {
+        alert("請確認帶有星號 (*) 的必填欄位皆已填寫！"); return;
+      }
+
+      const btn = document.getElementById('submitBtn');
+      const loading = document.getElementById('loading');
+      const msg = document.getElementById('resultMessage');
+      
+      btn.disabled = true; btn.innerHTML = 'UPLOADING...';
+      loading.style.display = 'block'; msg.style.display = 'none';
+
+      try {
+        let photoBase64 = '';
+        let photoName = '';
+        let photoMimeType = '';
+
+        // 如果有上傳檔案，先將其轉換為 Base64 字串
+        if (fileInput.files.length > 0) {
+          const file = fileInput.files[0];
+          photoName = file.name;
+          photoMimeType = file.type;
+          photoBase64 = await toBase64(file);
+        }
+
+        // 打包要傳送的資料
+        const payload = {
+          customerName: name,
+          phone: phone,
+          modelType: type,
+          notes: notes,
+          photoBase64: photoBase64,
+          photoName: photoName,
+          photoMimeType: photoMimeType
+        };
+
+        // 使用 fetch API 傳送資料到 Google Apps Script
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          // 關鍵點：使用 text/plain 可以避開瀏覽器嚴格的 CORS 預檢限制
+          headers: {
+            'Content-Type': 'text/plain;charset=utf-8',
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+
+        if (result.status === 'success') {
+          loading.style.display = 'none'; msg.style.display = 'block'; msg.className = 'message success';
+          msg.innerHTML = result.message; form.reset(); 
+          btn.disabled = false; btn.innerHTML = '送出預約評估';
+        } else {
+          throw new Error(result.message);
+        }
+
+      } catch (error) {
+        loading.style.display = 'none'; msg.style.display = 'block'; msg.className = 'message error';
+        msg.innerHTML = '發生錯誤：' + (error.message || '連線失敗，請稍後再試。');
+        btn.disabled = false; btn.innerHTML = '重新送出需求';
+      }
+    }
+  </script>
+</body>
+</html>
