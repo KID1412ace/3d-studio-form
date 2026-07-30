@@ -13,28 +13,36 @@
     
     main{padding:120px 20px 60px;max-width:800px;margin:0 auto;} h1{color:var(--gold-main);text-align:center;letter-spacing:4px;margin-bottom:40px;}
     
-    .cart-container { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 12px; padding: 30px; margin-bottom: 30px; }
+    .cart-container, .checkout-form { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 12px; padding: 30px; margin-bottom: 30px; }
     .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
     .cart-item:last-child { border-bottom: none; }
-    .item-info h4 { color: #FFF; margin-bottom: 5px; }
-    .item-info p { color: #8A92A3; font-size: 13px; }
+    .item-info h4 { color: #FFF; margin-bottom: 5px; } .item-info p { color: #8A92A3; font-size: 13px; }
     .item-actions { display: flex; align-items: center; gap: 15px; }
     .qty-btn { background: transparent; border: 1px solid #8A92A3; color: #FFF; width: 25px; height: 25px; border-radius: 4px; cursor: pointer; }
     .remove-btn { color: #EF4444; background: transparent; border: none; cursor: pointer; font-size: 13px; text-decoration: underline; }
-    
     .total-row { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding-top: 20px; border-top: 2px solid var(--gold-main); font-size: 1.2rem; font-weight: bold; color: var(--gold-main); }
     
-    .checkout-form { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 12px; padding: 30px; }
-    .form-group { margin-bottom: 20px; }
-    .form-group label { display: block; margin-bottom: 8px; font-size: 14px; color: #D1D5DB; }
-    input[type="text"] { width: 100%; padding: 12px; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: #FFF; }
+    .form-group { margin-bottom: 20px; } .form-group label { display: block; margin-bottom: 8px; font-size: 14px; color: #D1D5DB; }
+    input[type="text"] { width: 100%; padding: 12px; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: #FFF; font-family:inherit;}
     input[type="text"]:focus { outline: none; border-color: var(--gold-main); }
     
-    .submit-btn { width: 100%; padding: 15px; background: var(--gold-main); color: var(--bg-dark); border: none; border-radius: 6px; font-weight: bold; font-size: 16px; cursor: pointer; margin-top: 10px; transition: 0.3s; }
-    .submit-btn:hover { background: var(--gold-hover); transform: translateY(-2px); }
+    /* 付款方式選擇 UI */
+    .payment-methods { display: flex; gap: 15px; margin-bottom: 20px; }
+    .payment-methods input[type="radio"] { display: none; }
+    .payment-methods label { flex: 1; text-align: center; padding: 15px; border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; cursor: pointer; color: #8A92A3; transition: 0.3s; font-weight: bold; }
+    .payment-methods input[type="radio"]:checked + label { border-color: var(--gold-main); background: rgba(212,175,55,0.1); color: var(--gold-main); }
     
+    /* 信用卡模擬介面 */
+    .credit-card-ui { display: none; background: linear-gradient(135deg, #1f2129, #0d0e12); border: 1px solid rgba(212,175,55,0.3); padding: 25px; border-radius: 12px; margin-bottom: 25px; position: relative; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.5);}
+    .credit-card-ui::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(212,175,55,0.05) 0%, transparent 60%); pointer-events: none; }
+    .cc-row { display: flex; gap: 15px; margin-top: 15px; }
+    
+    .submit-btn { width: 100%; padding: 15px; background: var(--gold-main); color: var(--bg-dark); border: none; border-radius: 6px; font-weight: bold; font-size: 16px; cursor: pointer; margin-top: 10px; transition: 0.3s; letter-spacing: 2px; }
+    .submit-btn:hover { background: var(--gold-hover); transform: translateY(-2px); box-shadow: 0 5px 15px rgba(212,175,55,0.4);}
     .empty-cart { text-align: center; color: #8A92A3; padding: 40px 0; }
-    #loading { display: none; text-align: center; color: var(--gold-main); margin-top: 20px; }
+    #loading { display: none; text-align: center; color: var(--gold-main); margin-top: 20px; font-size: 14px;}
+    
+    @media(max-width:768px){header{flex-direction:column;gap:15px;} .nav-links{flex-wrap:wrap;justify-content:center;}}
   </style>
 </head>
 <body>
@@ -48,9 +56,8 @@
   </header>
   
   <main>
-    <h1>購物車結帳</h1>
+    <h1>結帳與付款</h1>
     
-    <!-- 購物車明細清單 -->
     <div class="cart-container" id="cartContainer">
       <div id="cartItems"></div>
       <div class="total-row">
@@ -59,32 +66,61 @@
       </div>
     </div>
 
-    <!-- 結帳資料表單 (與後端串接) -->
     <div class="checkout-form" id="checkoutFormDiv" style="display:none;">
-      <h3 style="color:var(--gold-main); margin-bottom:20px;">訂購人資訊</h3>
       <form id="orderForm" onsubmit="event.preventDefault(); submitOrder();">
+        <h3 style="color:var(--gold-main); margin-bottom:20px;">1. 訂購人資訊</h3>
         <div class="form-group">
           <label>姓名 / 公司名稱 *</label>
-          <input type="text" id="customerName" required>
+          <input type="text" id="customerName" required placeholder="請輸入姓名">
         </div>
         <div class="form-group">
           <label>聯絡電話 / Email *</label>
-          <input type="text" id="phone" required>
+          <input type="text" id="phone" required placeholder="請輸入聯絡方式">
         </div>
+        
+        <h3 style="color:var(--gold-main); margin-bottom:20px; margin-top:40px;">2. 付款方式</h3>
+        <div class="payment-methods">
+          <input type="radio" name="payment" id="pay_transfer" value="銀行轉帳" checked onchange="toggleCardUI()">
+          <label for="pay_transfer">🏦 銀行轉帳</label>
+          
+          <input type="radio" name="payment" id="pay_card" value="線上刷卡" onchange="toggleCardUI()">
+          <label for="pay_card">💳 線上刷卡 (安全網關)</label>
+        </div>
+
+        <!-- 信用卡模擬介面 -->
+        <div class="credit-card-ui" id="creditCardUI">
+          <div style="text-align: right; margin-bottom: 15px; color: var(--gold-main); font-weight: bold; font-style: italic;">PRO STUDIO PAY</div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label style="color:#A0AEC0;">信用卡卡號</label>
+            <input type="text" id="ccNumber" placeholder="0000 0000 0000 0000" maxlength="19" oninput="formatCardNumber(this)">
+          </div>
+          <div class="cc-row">
+            <div class="form-group" style="flex:1; margin-bottom: 0;">
+              <label style="color:#A0AEC0;">有效期限 (MM/YY)</label>
+              <input type="text" id="ccExpiry" placeholder="MM/YY" maxlength="5" oninput="formatExpiry(this)">
+            </div>
+            <div class="form-group" style="flex:1; margin-bottom: 0;">
+              <label style="color:#A0AEC0;">安全碼 (CVC)</label>
+              <input type="text" id="ccCVC" placeholder="123" maxlength="3">
+            </div>
+          </div>
+          <p style="font-size: 11px; color: #718096; margin-top: 15px; text-align: center;">🔒 本網站採用 256-bit SSL 安全加密技術傳輸</p>
+        </div>
+
         <button type="submit" class="submit-btn" id="submitBtn">確認送出訂單</button>
-        <div id="loading">訂單傳送中，請稍候...</div>
+        <div id="loading">加密傳送中，請勿關閉視窗...</div>
       </form>
     </div>
   </main>
 
   <script>
-    // ⚠️ 這裡填入您的 Google Apps Script 網址 ⚠️
-    const API_URL = "https://script.google.com/macros/s/AKfycbzhGT-K3UUn8bQyQwMwbkwQu_yxmiu0EWaQbHMF6ohYG3t-fqt55kDDrRevvsIVsXTKpw/exec"; 
+    // ⚠️ 請填入您的 Google Apps Script 網址 ⚠️
+    const API_URL = "https://script.google.com/macros/s/您的代碼/exec"; 
 
     // 背景動畫
     const c=document.getElementById('bgCanvas'),ctx=c.getContext('2d');let w,h,pts;function init(){w=c.width=innerWidth;h=c.height=innerHeight;pts=[];for(let i=0;i<w*h/12000;i++)pts.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.8,vy:(Math.random()-.5)*.8,r:Math.random()*2+1});}function anim(){requestAnimationFrame(anim);ctx.clearRect(0,0,w,h);for(let i=0;i<pts.length;i++){let p=pts[i];p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.28);ctx.fillStyle='rgba(212,175,55,0.6)';ctx.fill();for(let j=i+1;j<pts.length;j++){let d=Math.hypot(p.x-pts[j].x,p.y-pts[j].y);if(d<120){ctx.beginPath();ctx.strokeStyle=`rgba(212,175,55,${1-d/120})`;ctx.lineWidth=.8;ctx.moveTo(p.x,p.y);ctx.lineTo(pts[j].x,pts[j].y);ctx.stroke();}}}}window.onresize=init;init();anim();
 
-    // 購物車渲染邏輯
+    // 購物車邏輯
     let cart = JSON.parse(localStorage.getItem('whaleCart')) || [];
     const cartItemsContainer = document.getElementById('cartItems');
     const cartTotalElement = document.getElementById('cartTotal');
@@ -93,62 +129,60 @@
     function renderCart() {
       cartItemsContainer.innerHTML = '';
       let total = 0;
-
       if (cart.length === 0) {
         cartItemsContainer.innerHTML = '<div class="empty-cart">您的購物車目前是空的。</div>';
-        checkoutFormDiv.style.display = 'none';
-        cartTotalElement.innerText = 'NT$ 0';
-        return;
+        checkoutFormDiv.style.display = 'none'; cartTotalElement.innerText = 'NT$ 0'; return;
       }
-
       checkoutFormDiv.style.display = 'block';
-
       cart.forEach((item, index) => {
         total += item.price * item.qty;
         const itemDiv = document.createElement('div');
         itemDiv.className = 'cart-item';
-        itemDiv.innerHTML = `
-          <div class="item-info">
-            <h4>${item.name}</h4>
-            <p>NT$ ${item.price}</p>
-          </div>
-          <div class="item-actions">
-            <button class="qty-btn" onclick="changeQty(${index}, -1)">-</button>
-            <span>${item.qty}</span>
-            <button class="qty-btn" onclick="changeQty(${index}, 1)">+</button>
-            <button class="remove-btn" onclick="removeItem(${index})">移除</button>
-          </div>
-        `;
+        itemDiv.innerHTML = `<div class="item-info"><h4>${item.name}</h4><p>NT$ ${item.price}</p></div>
+          <div class="item-actions"><button class="qty-btn" onclick="changeQty(${index}, -1)">-</button><span>${item.qty}</span><button class="qty-btn" onclick="changeQty(${index}, 1)">+</button><button class="remove-btn" onclick="removeItem(${index})">移除</button></div>`;
         cartItemsContainer.appendChild(itemDiv);
       });
       cartTotalElement.innerText = `NT$ ${total.toLocaleString()}`;
     }
 
-    function changeQty(index, delta) {
-      cart[index].qty += delta;
-      if (cart[index].qty <= 0) cart.splice(index, 1);
-      saveAndRender();
+    function changeQty(index, delta) { cart[index].qty += delta; if (cart[index].qty <= 0) cart.splice(index, 1); saveAndRender(); }
+    function removeItem(index) { cart.splice(index, 1); saveAndRender(); }
+    function saveAndRender() { localStorage.setItem('whaleCart', JSON.stringify(cart)); renderCart(); }
+
+    // UI 切換邏輯 (顯示/隱藏信用卡)
+    function toggleCardUI() {
+      const cardUI = document.getElementById('creditCardUI');
+      const isCard = document.getElementById('pay_card').checked;
+      cardUI.style.display = isCard ? 'block' : 'none';
+      
+      // 動態加入/移除必填屬性
+      document.getElementById('ccNumber').required = isCard;
+      document.getElementById('ccExpiry').required = isCard;
+      document.getElementById('ccCVC').required = isCard;
     }
 
-    function removeItem(index) {
-      cart.splice(index, 1);
-      saveAndRender();
+    // 信用卡輸入格式化 (自動加空格與斜線)
+    function formatCardNumber(input) {
+      let val = input.value.replace(/\D/g, '');
+      input.value = val.replace(/(.{4})/g, '$1 ').trim();
+    }
+    function formatExpiry(input) {
+      let val = input.value.replace(/\D/g, '');
+      if (val.length >= 2) val = val.substring(0,2) + '/' + val.substring(2,4);
+      input.value = val;
     }
 
-    function saveAndRender() {
-      localStorage.setItem('whaleCart', JSON.stringify(cart));
-      renderCart();
-    }
-
-    // 結帳送出邏輯 (完美相容舊後端)
+    // 結帳送出邏輯
     async function submitOrder() {
       const name = document.getElementById('customerName').value;
       const phone = document.getElementById('phone').value;
+      const paymentMethod = document.querySelector('input[name="payment"]:checked').value;
+      
       const btn = document.getElementById('submitBtn');
       const loading = document.getElementById('loading');
 
-      // 將購物車內容轉換成文字，塞入 notes 中
-      let orderDetails = "【購物車線上訂購明細】\n";
+      // 組合明細與付款方式
+      let orderDetails = `【購物車線上訂購】\n付款方式：${paymentMethod}\n\n`;
       let totalAmount = 0;
       cart.forEach(item => {
         orderDetails += `- ${item.name} x${item.qty} (NT$${item.price * item.qty})\n`;
@@ -156,28 +190,36 @@
       });
       orderDetails += `\n總計金額: NT$ ${totalAmount.toLocaleString()}`;
 
+      // 若為信用卡，為了模擬真實感，只將卡號末四碼紀錄(請勿在真實專案中紀錄完整卡號)
+      if(paymentMethod === "線上刷卡") {
+         let ccNum = document.getElementById('ccNumber').value.replace(/\s/g, '');
+         let last4 = ccNum.slice(-4);
+         orderDetails += `\n刷卡卡號末四碼: **** ${last4}`;
+      }
+
       const payload = {
-        customerName: name,
-        phone: phone,
-        modelType: "線上購物車結帳", // 讓試算表類型顯示為購物車
-        notes: orderDetails,      // 將明細塞入備註欄
-        photoBase64: "", photoName: "", photoMimeType: "" // 無圖片
+        customerName: name, phone: phone, modelType: "電子商務結帳",
+        notes: orderDetails, photoBase64: "", photoName: "", photoMimeType: ""
       };
 
       btn.disabled = true; loading.style.display = 'block';
 
       try {
         const response = await fetch(API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
         });
         const result = await response.json();
         
         if (result.status === 'success') {
-          alert("訂單已成功送出！我們將盡快與您聯繫。");
-          localStorage.removeItem('whaleCart'); // 清空購物車
-          window.location.href = "index.html";  // 返回首頁
+          // 根據付款方式顯示不同的成功訊息
+          if(paymentMethod === "線上刷卡") {
+            alert("💳 刷卡授權成功！\n訂單已成立，我們將寄發確認信至您的信箱。");
+          } else {
+            alert("🏦 訂單已送出！\n請於 3 日內匯款至本公司帳戶：\n銀行：台灣銀行 (004)\n帳號：1234-5678-9012\n匯款後請來電告知，謝謝您。");
+          }
+          localStorage.removeItem('whaleCart'); 
+          window.location.href = "index.html"; 
         } else {
           throw new Error(result.message);
         }
@@ -187,7 +229,6 @@
       }
     }
 
-    // 初始渲染
     renderCart();
   </script>
 </body>
