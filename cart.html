@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>購物車結帳 | 威鯨數位空間</title>
+  <style>
+    :root{--bg-dark:#0A0B0E;--gold-main:#D4AF37;--gold-hover:#F3E5AB;--glass-bg:rgba(15,17,21,0.75);--glass-border:rgba(212,175,55,0.2);--text-main:#F8F9FA;}
+    *{margin:0;padding:0;box-sizing:border-box;} body{font-family:'Helvetica Neue',sans-serif;background:var(--bg-dark);color:var(--text-main);overflow-x:hidden;}
+    #bgCanvas{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:-1;}
+    header{position:fixed;top:0;width:100%;z-index:100;background:rgba(10,11,14,0.85);backdrop-filter:blur(15px);border-bottom:1px solid var(--glass-border);padding:15px 40px;display:flex;justify-content:space-between;align-items:center;}
+    .logo{font-size:1.2rem;font-weight:bold;color:var(--gold-main);text-decoration:none;} 
+    .nav-links{display:flex;gap:20px;align-items:center;} .nav-links a{color:var(--text-main);text-decoration:none;font-size:15px;transition:0.3s;} .nav-links a:hover{color:var(--gold-main);} 
+    .back-btn{display:flex;align-items:center;color:#8A92A3!important;border:1px solid #8A92A3;padding:4px 12px;border-radius:6px;font-size:13px!important;margin-right:10px;} .back-btn:hover{color:#FFF!important;border-color:#FFF;background:rgba(255,255,255,0.1);}
+    
+    main{padding:120px 20px 60px;max-width:800px;margin:0 auto;} h1{color:var(--gold-main);text-align:center;letter-spacing:4px;margin-bottom:40px;}
+    
+    .cart-container { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 12px; padding: 30px; margin-bottom: 30px; }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .cart-item:last-child { border-bottom: none; }
+    .item-info h4 { color: #FFF; margin-bottom: 5px; }
+    .item-info p { color: #8A92A3; font-size: 13px; }
+    .item-actions { display: flex; align-items: center; gap: 15px; }
+    .qty-btn { background: transparent; border: 1px solid #8A92A3; color: #FFF; width: 25px; height: 25px; border-radius: 4px; cursor: pointer; }
+    .remove-btn { color: #EF4444; background: transparent; border: none; cursor: pointer; font-size: 13px; text-decoration: underline; }
+    
+    .total-row { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding-top: 20px; border-top: 2px solid var(--gold-main); font-size: 1.2rem; font-weight: bold; color: var(--gold-main); }
+    
+    .checkout-form { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 12px; padding: 30px; }
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; margin-bottom: 8px; font-size: 14px; color: #D1D5DB; }
+    input[type="text"] { width: 100%; padding: 12px; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: #FFF; }
+    input[type="text"]:focus { outline: none; border-color: var(--gold-main); }
+    
+    .submit-btn { width: 100%; padding: 15px; background: var(--gold-main); color: var(--bg-dark); border: none; border-radius: 6px; font-weight: bold; font-size: 16px; cursor: pointer; margin-top: 10px; transition: 0.3s; }
+    .submit-btn:hover { background: var(--gold-hover); transform: translateY(-2px); }
+    
+    .empty-cart { text-align: center; color: #8A92A3; padding: 40px 0; }
+    #loading { display: none; text-align: center; color: var(--gold-main); margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <canvas id="bgCanvas"></canvas>
+  <header>
+    <a href="index.html" class="logo">WHALE STUDIO</a>
+    <div class="nav-links">
+      <a href="#" onclick="history.back(); return false;" class="back-btn">⮌ 回上一頁</a>
+      <a href="products.html">繼續選購</a>
+    </div>
+  </header>
+  
+  <main>
+    <h1>購物車結帳</h1>
+    
+    <!-- 購物車明細清單 -->
+    <div class="cart-container" id="cartContainer">
+      <div id="cartItems"></div>
+      <div class="total-row">
+        <span>總計金額</span>
+        <span id="cartTotal">NT$ 0</span>
+      </div>
+    </div>
+
+    <!-- 結帳資料表單 (與後端串接) -->
+    <div class="checkout-form" id="checkoutFormDiv" style="display:none;">
+      <h3 style="color:var(--gold-main); margin-bottom:20px;">訂購人資訊</h3>
+      <form id="orderForm" onsubmit="event.preventDefault(); submitOrder();">
+        <div class="form-group">
+          <label>姓名 / 公司名稱 *</label>
+          <input type="text" id="customerName" required>
+        </div>
+        <div class="form-group">
+          <label>聯絡電話 / Email *</label>
+          <input type="text" id="phone" required>
+        </div>
+        <button type="submit" class="submit-btn" id="submitBtn">確認送出訂單</button>
+        <div id="loading">訂單傳送中，請稍候...</div>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    // ⚠️ 這裡填入您的 Google Apps Script 網址 ⚠️
+    const API_URL = "https://script.google.com/macros/s/AKfycbzhGT-K3UUn8bQyQwMwbkwQu_yxmiu0EWaQbHMF6ohYG3t-fqt55kDDrRevvsIVsXTKpw/exec"; 
+
+    // 背景動畫
+    const c=document.getElementById('bgCanvas'),ctx=c.getContext('2d');let w,h,pts;function init(){w=c.width=innerWidth;h=c.height=innerHeight;pts=[];for(let i=0;i<w*h/12000;i++)pts.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.8,vy:(Math.random()-.5)*.8,r:Math.random()*2+1});}function anim(){requestAnimationFrame(anim);ctx.clearRect(0,0,w,h);for(let i=0;i<pts.length;i++){let p=pts[i];p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.28);ctx.fillStyle='rgba(212,175,55,0.6)';ctx.fill();for(let j=i+1;j<pts.length;j++){let d=Math.hypot(p.x-pts[j].x,p.y-pts[j].y);if(d<120){ctx.beginPath();ctx.strokeStyle=`rgba(212,175,55,${1-d/120})`;ctx.lineWidth=.8;ctx.moveTo(p.x,p.y);ctx.lineTo(pts[j].x,pts[j].y);ctx.stroke();}}}}window.onresize=init;init();anim();
+
+    // 購物車渲染邏輯
+    let cart = JSON.parse(localStorage.getItem('whaleCart')) || [];
+    const cartItemsContainer = document.getElementById('cartItems');
+    const cartTotalElement = document.getElementById('cartTotal');
+    const checkoutFormDiv = document.getElementById('checkoutFormDiv');
+
+    function renderCart() {
+      cartItemsContainer.innerHTML = '';
+      let total = 0;
+
+      if (cart.length === 0) {
+        cartItemsContainer.innerHTML = '<div class="empty-cart">您的購物車目前是空的。</div>';
+        checkoutFormDiv.style.display = 'none';
+        cartTotalElement.innerText = 'NT$ 0';
+        return;
+      }
+
+      checkoutFormDiv.style.display = 'block';
+
+      cart.forEach((item, index) => {
+        total += item.price * item.qty;
+        const itemDiv = document.createElement('div');
+        itemDiv.className = 'cart-item';
+        itemDiv.innerHTML = `
+          <div class="item-info">
+            <h4>${item.name}</h4>
+            <p>NT$ ${item.price}</p>
+          </div>
+          <div class="item-actions">
+            <button class="qty-btn" onclick="changeQty(${index}, -1)">-</button>
+            <span>${item.qty}</span>
+            <button class="qty-btn" onclick="changeQty(${index}, 1)">+</button>
+            <button class="remove-btn" onclick="removeItem(${index})">移除</button>
+          </div>
+        `;
+        cartItemsContainer.appendChild(itemDiv);
+      });
+      cartTotalElement.innerText = `NT$ ${total.toLocaleString()}`;
+    }
+
+    function changeQty(index, delta) {
+      cart[index].qty += delta;
+      if (cart[index].qty <= 0) cart.splice(index, 1);
+      saveAndRender();
+    }
+
+    function removeItem(index) {
+      cart.splice(index, 1);
+      saveAndRender();
+    }
+
+    function saveAndRender() {
+      localStorage.setItem('whaleCart', JSON.stringify(cart));
+      renderCart();
+    }
+
+    // 結帳送出邏輯 (完美相容舊後端)
+    async function submitOrder() {
+      const name = document.getElementById('customerName').value;
+      const phone = document.getElementById('phone').value;
+      const btn = document.getElementById('submitBtn');
+      const loading = document.getElementById('loading');
+
+      // 將購物車內容轉換成文字，塞入 notes 中
+      let orderDetails = "【購物車線上訂購明細】\n";
+      let totalAmount = 0;
+      cart.forEach(item => {
+        orderDetails += `- ${item.name} x${item.qty} (NT$${item.price * item.qty})\n`;
+        totalAmount += item.price * item.qty;
+      });
+      orderDetails += `\n總計金額: NT$ ${totalAmount.toLocaleString()}`;
+
+      const payload = {
+        customerName: name,
+        phone: phone,
+        modelType: "線上購物車結帳", // 讓試算表類型顯示為購物車
+        notes: orderDetails,      // 將明細塞入備註欄
+        photoBase64: "", photoName: "", photoMimeType: "" // 無圖片
+      };
+
+      btn.disabled = true; loading.style.display = 'block';
+
+      try {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+        
+        if (result.status === 'success') {
+          alert("訂單已成功送出！我們將盡快與您聯繫。");
+          localStorage.removeItem('whaleCart'); // 清空購物車
+          window.location.href = "index.html";  // 返回首頁
+        } else {
+          throw new Error(result.message);
+        }
+      } catch (error) {
+        alert("送出失敗：" + error.message);
+        btn.disabled = false; loading.style.display = 'none';
+      }
+    }
+
+    // 初始渲染
+    renderCart();
+  </script>
+</body>
+</html>
