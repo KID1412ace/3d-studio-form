@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>聯絡我們 | 威鯨數位空間</title>
+  <style>
+    :root{--bg-dark:#0A0B0E;--gold-main:#D4AF37;--glass-bg:rgba(15,17,21,0.75);--glass-border:rgba(212,175,55,0.2);--text-main:#F8F9FA;}
+    *{margin:0;padding:0;box-sizing:border-box;} body{font-family:'Helvetica Neue',sans-serif;background:var(--bg-dark);color:var(--text-main);overflow-x:hidden;}
+    #bgCanvas{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:-1;}
+    header{position:fixed;top:0;width:100%;z-index:100;background:rgba(10,11,14,0.85);backdrop-filter:blur(15px);border-bottom:1px solid var(--glass-border);padding:15px 40px;display:flex;justify-content:space-between;align-items:center;}
+    .logo{font-size:1.2rem;font-weight:bold;color:var(--gold-main);text-decoration:none;} 
+    .nav-links{display:flex;gap:20px;align-items:center;} .nav-links a{color:var(--text-main);text-decoration:none;font-size:15px;transition:0.3s;} .nav-links a:hover{color:var(--gold-main);} 
+    .nav-btn{padding:8px 20px;border:1px solid var(--gold-main);border-radius:6px;color:var(--gold-main)!important;}
+    .back-btn{display:flex;align-items:center;color:#8A92A3!important;border:1px solid #8A92A3;padding:4px 12px;border-radius:6px;font-size:13px!important;margin-right:10px;} .back-btn:hover{color:#FFF!important;border-color:#FFF;background:rgba(255,255,255,0.1);}
+    main{padding:120px 20px 60px;max-width:700px;margin:0 auto;text-align:center;} h1{color:var(--gold-main);letter-spacing:4px;margin-bottom:40px;}
+    .contact-box{background:var(--glass-bg);border:1px solid var(--glass-border);padding:50px;border-radius:12px;margin-bottom:30px;}
+    .contact-box p{font-size:1.1rem;margin-bottom:20px;letter-spacing:1px;} .contact-box span{color:var(--gold-main);margin-right:15px;}
+    .order-btn{display:inline-block;padding:15px 40px;background:var(--gold-main);color:var(--bg-dark);text-decoration:none;font-weight:bold;border-radius:8px;letter-spacing:2px;transition:0.3s;margin-top:20px;}
+    .order-btn:hover{box-shadow:0 0 20px rgba(212,175,55,0.4);transform:translateY(-3px);}
+    @media(max-width:768px){header{flex-direction:column;gap:15px;} .nav-links{flex-wrap:wrap;justify-content:center;}}
+  </style>
+</head>
+<body>
+  <canvas id="bgCanvas"></canvas>
+  <header>
+    <a href="index.html" class="logo">WHALE STUDIO</a>
+    <div class="nav-links">
+      <a href="#" onclick="history.back(); return false;" class="back-btn">⮌ 回上一頁</a>
+      <a href="index.html">首頁</a>
+      <a href="about.html">關於我們</a>
+      <a href="products.html">產品開發</a>
+      <a href="contact.html" style="color:var(--gold-main)">聯絡我們</a>
+      <a href="order.html" class="nav-btn">線上訂製</a>
+    </div>
+  </header>
+  <main>
+    <h1>聯絡我們</h1>
+    <div class="contact-box">
+      <p><span>服務時間</span> 週一至週五 09:00 - 18:00</p>
+      <p><span>業務信箱</span> contact@whale-digital.com</p>
+      <p><span>客服專線</span> (02) 1234-5678</p>
+      <hr style="border:0;border-top:1px solid var(--glass-border);margin:30px 0;">
+      <p style="color:#8A92A3;font-size:0.95rem;">如果您有專屬的 3D 建模客製化需求，<br>歡迎直接進入我們的線上評估系統填寫需求單。</p>
+      <a href="order.html" class="order-btn">前往線上訂製系統</a>
+    </div>
+  </main>
+  <script>const c=document.getElementById('bgCanvas'),ctx=c.getContext('2d');let w,h,pts;function init(){w=c.width=innerWidth;h=c.height=innerHeight;pts=[];for(let i=0;i<w*h/12000;i++)pts.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.8,vy:(Math.random()-.5)*.8,r:Math.random()*2+1});}function anim(){requestAnimationFrame(anim);ctx.clearRect(0,0,w,h);for(let i=0;i<pts.length;i++){let p=pts[i];p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.28);ctx.fillStyle='rgba(212,175,55,0.6)';ctx.fill();for(let j=i+1;j<pts.length;j++){let d=Math.hypot(p.x-pts[j].x,p.y-pts[j].y);if(d<120){ctx.beginPath();ctx.strokeStyle=`rgba(212,175,55,${1-d/120})`;ctx.lineWidth=.8;ctx.moveTo(p.x,p.y);ctx.lineTo(pts[j].x,pts[j].y);ctx.stroke();}}}}window.onresize=init;init();anim();</script>
+</body>
+</html>

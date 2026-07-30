@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>產品開發 | 威鯨數位空間</title>
+  <style>
+    :root{--bg-dark:#0A0B0E;--gold-main:#D4AF37;--glass-bg:rgba(15,17,21,0.75);--glass-border:rgba(212,175,55,0.2);--text-main:#F8F9FA;}
+    *{margin:0;padding:0;box-sizing:border-box;} body{font-family:'Helvetica Neue',sans-serif;background:var(--bg-dark);color:var(--text-main);overflow-x:hidden;}
+    #bgCanvas{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:-1;}
+    header{position:fixed;top:0;width:100%;z-index:100;background:rgba(10,11,14,0.85);backdrop-filter:blur(15px);border-bottom:1px solid var(--glass-border);padding:15px 40px;display:flex;justify-content:space-between;align-items:center;}
+    .logo{font-size:1.2rem;font-weight:bold;color:var(--gold-main);text-decoration:none;} 
+    .nav-links{display:flex;gap:20px;align-items:center;} .nav-links a{color:var(--text-main);text-decoration:none;font-size:15px;transition:0.3s;} .nav-links a:hover{color:var(--gold-main);} 
+    .nav-btn{padding:8px 20px;border:1px solid var(--gold-main);border-radius:6px;color:var(--gold-main)!important;}
+    .back-btn{display:flex;align-items:center;color:#8A92A3!important;border:1px solid #8A92A3;padding:4px 12px;border-radius:6px;font-size:13px!important;margin-right:10px;} .back-btn:hover{color:#FFF!important;border-color:#FFF;background:rgba(255,255,255,0.1);}
+    main{padding:120px 20px 60px;max-width:1000px;margin:0 auto;} h1{color:var(--gold-main);text-align:center;letter-spacing:4px;margin-bottom:40px;}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:30px;}
+    .card{background:var(--glass-bg);border:1px solid var(--glass-border);padding:40px;border-radius:12px;transition:0.3s;} .card:hover{border-color:var(--gold-main);transform:translateY(-5px);}
+    .card h3{color:var(--gold-main);font-size:1.5rem;margin-bottom:15px;} .card p{color:#8A92A3;line-height:1.8;}
+    @media(max-width:768px){header{flex-direction:column;gap:15px;} .nav-links{flex-wrap:wrap;justify-content:center;} .grid{grid-template-columns:1fr;}}
+  </style>
+</head>
+<body>
+  <canvas id="bgCanvas"></canvas>
+  <header>
+    <a href="index.html" class="logo">WHALE STUDIO</a>
+    <div class="nav-links">
+      <a href="#" onclick="history.back(); return false;" class="back-btn">⮌ 回上一頁</a>
+      <a href="index.html">首頁</a>
+      <a href="about.html">關於我們</a>
+      <a href="products.html" style="color:var(--gold-main)">產品開發</a>
+      <a href="contact.html">聯絡我們</a>
+      <a href="order.html" class="nav-btn">線上訂製</a>
+    </div>
+  </header>
+  <main>
+    <h1>產品與技術領域</h1>
+    <div class="grid">
+      <div class="card"><h3>3D 視覺化設計</h3><p>提供建築透視圖、室內及景觀透視圖、電腦 3D 繪圖與 3D 動畫多媒體製作，精準傳達空間美學。</p></div>
+      <div class="card"><h3>高精度 3D 列印</h3><p>突破傳統工藝，提供業界首創建築模型打樣、工業零件及藝術品之高質量 3D 列印服務。</p></div>
+      <div class="card"><h3>數位 3D 掃描</h3><p>全尺寸數位掃描，涵蓋建築景觀、藝術雕塑、文創設計、人像寵物，完美逆向工程建檔。</p></div>
+      <div class="card"><h3>XR 虛擬實境應用</h3><p>結合 VR / AR / MR 技術，將模型升級為可互動之沉浸式虛擬空間，提供新世代展現方式。</p></div>
+    </div>
+  </main>
+  <script>const c=document.getElementById('bgCanvas'),ctx=c.getContext('2d');let w,h,pts;function init(){w=c.width=innerWidth;h=c.height=innerHeight;pts=[];for(let i=0;i<w*h/12000;i++)pts.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.8,vy:(Math.random()-.5)*.8,r:Math.random()*2+1});}function anim(){requestAnimationFrame(anim);ctx.clearRect(0,0,w,h);for(let i=0;i<pts.length;i++){let p=pts[i];p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.28);ctx.fillStyle='rgba(212,175,55,0.6)';ctx.fill();for(let j=i+1;j<pts.length;j++){let d=Math.hypot(p.x-pts[j].x,p.y-pts[j].y);if(d<120){ctx.beginPath();ctx.strokeStyle=`rgba(212,175,55,${1-d/120})`;ctx.lineWidth=.8;ctx.moveTo(p.x,p.y);ctx.lineTo(pts[j].x,pts[j].y);ctx.stroke();}}}}window.onresize=init;init();anim();</script>
+</body>
+</html>

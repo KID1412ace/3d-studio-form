@@ -1,368 +1,47 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>威鯨數位空間 | 專業 3D 繪圖與設計</title>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>威鯨數位空間 | Whale Digital Space</title>
   <style>
-    /* --- 核心變數：統一黑金奢華風格 --- */
-    :root {
-      --bg-dark: #0A0B0E;
-      --gold-main: #D4AF37;
-      --gold-hover: #F3E5AB;
-      --glass-bg: rgba(15, 17, 21, 0.75);
-      --glass-border: rgba(212, 175, 55, 0.2);
-      --text-main: #F8F9FA;
-      --text-muted: #8A92A3;
-    }
-
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-
-    /* 啟用平滑捲動 */
-    html { scroll-behavior: smooth; }
-
-    body {
-      font-family: 'Helvetica Neue', 'Optima', '微軟正黑體', sans-serif;
-      background-color: var(--bg-dark);
-      color: var(--text-main);
-      line-height: 1.6;
-      overflow-x: hidden;
-    }
-
-    /* JavaScript 3D Canvas 背景 (與表單頁統一) */
-    #bgCanvas {
-      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1;
-    }
-
-    /* --- 置頂導覽列 (Navbar) --- */
-    header {
-      position: fixed; top: 0; width: 100%; z-index: 100;
-      background: rgba(10, 11, 14, 0.85);
-      backdrop-filter: blur(15px);
-      border-bottom: 1px solid var(--glass-border);
-      padding: 15px 40px;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .logo {
-      font-size: 1.2rem; font-weight: bold; color: var(--gold-main);
-      letter-spacing: 2px; text-decoration: none;
-    }
-    .nav-links {
-      display: flex; gap: 30px; align-items: center;
-    }
-    .nav-links a {
-      color: var(--text-main); text-decoration: none; font-size: 15px;
-      transition: color 0.3s; letter-spacing: 1px;
-    }
-    .nav-links a:hover { color: var(--gold-main); }
-    .nav-btn {
-      padding: 8px 20px; border: 1px solid var(--gold-main); border-radius: 6px;
-      color: var(--gold-main) !important; font-weight: bold; transition: all 0.3s;
-    }
-    .nav-btn:hover { background: var(--gold-main); color: var(--bg-dark) !important; }
-
-    /* --- 共用區塊設定 --- */
-    section { padding: 100px 20px; position: relative; }
-    .container { max-width: 1100px; margin: 0 auto; }
-    
-    .section-title {
-      font-size: 2.2rem; text-align: center; margin-bottom: 60px; color: var(--gold-main);
-      letter-spacing: 4px; font-weight: 300; text-transform: uppercase;
-    }
-    .section-title::after {
-      content: ''; display: block; width: 60px; height: 2px;
-      background: var(--gold-main); margin: 15px auto 0;
-    }
-
-    /* --- 首頁主視覺 (Hero) --- */
-    #home {
-      min-height: 100vh; display: flex; flex-direction: column; justify-content: center;
-      align-items: center; text-align: center;
-    }
-    .hero-title {
-      font-size: 3.5rem; font-weight: 300; letter-spacing: 8px; margin-bottom: 20px;
-      color: var(--gold-main); text-shadow: 0 0 30px rgba(212, 175, 55, 0.3);
-    }
-    .hero-subtitle { font-size: 1.2rem; color: var(--text-muted); margin-bottom: 40px; letter-spacing: 3px; }
-    .hero-box {
-      background: var(--glass-bg); padding: 15px 30px; border-radius: 8px;
-      border: 1px solid var(--glass-border); color: #FFF; letter-spacing: 2px;
-      margin-bottom: 40px; font-family: monospace;
-    }
-    .cta-button {
-      padding: 18px 45px; background: var(--gold-main); color: var(--bg-dark);
-      text-decoration: none; font-size: 1.1rem; font-weight: 600;
-      border-radius: 8px; letter-spacing: 3px; transition: all 0.3s ease;
-    }
-    .cta-button:hover { background: var(--gold-hover); box-shadow: 0 0 25px rgba(212, 175, 55, 0.4); transform: translateY(-3px); }
-
-    /* --- 關於我們 / 公司簡介 --- */
-    .about-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; margin-bottom: 60px; }
-    .card {
-      background: var(--glass-bg); border: 1px solid var(--glass-border);
-      padding: 40px 30px; border-radius: 12px; backdrop-filter: blur(10px);
-      transition: transform 0.3s;
-    }
-    .card:hover { transform: translateY(-8px); border-color: var(--gold-main); }
-    .card h3 { color: var(--gold-main); font-size: 1.3rem; margin-bottom: 15px; letter-spacing: 2px; }
-    .card p { color: var(--text-muted); font-size: 0.95rem; line-height: 1.8; }
-
-    /* 里程碑 */
-    .timeline { position: relative; max-width: 800px; margin: 0 auto; }
-    .timeline::after {
-      content: ''; position: absolute; width: 1px; background: var(--glass-border);
-      top: 0; bottom: 0; left: 50%; margin-left: 0;
-    }
-    .timeline-item { padding: 20px 40px; position: relative; width: 50%; }
-    .timeline-item::after {
-      content: ''; position: absolute; width: 12px; height: 12px; right: -6px; top: 30px;
-      background: var(--bg-dark); border: 2px solid var(--gold-main); border-radius: 50%; z-index: 1;
-    }
-    .left { left: 0; text-align: right; }
-    .right { left: 50%; text-align: left; }
-    .right::after { left: -7px; }
-    .timeline-content {
-      background: var(--glass-bg); padding: 20px 30px; border-radius: 8px; border: 1px solid var(--glass-border);
-    }
-    .timeline-content h4 { color: var(--gold-main); font-size: 1.5rem; margin-bottom: 10px; }
-    .timeline-content p { color: var(--text-muted); font-size: 0.95rem; }
-
-    /* --- 產品開發 --- */
-    .product-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; }
-    .product-card {
-      background: var(--glass-bg); border: 1px solid var(--glass-border);
-      border-radius: 12px; overflow: hidden; transition: all 0.3s;
-    }
-    .product-card:hover { border-color: var(--gold-main); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-    .product-info { padding: 30px; }
-    .product-info h3 { color: var(--gold-main); margin-bottom: 10px; letter-spacing: 1px; }
-    .product-info p { color: var(--text-muted); font-size: 0.95rem; }
-
-    /* --- 聯絡我們 --- */
-    .contact-wrap {
-      background: var(--glass-bg); border: 1px solid var(--glass-border);
-      padding: 50px; border-radius: 12px; text-align: center; max-width: 700px; margin: 0 auto;
-    }
-    .contact-info p { font-size: 1.1rem; color: var(--text-main); margin-bottom: 20px; letter-spacing: 1px; }
-    .contact-info span { color: var(--gold-main); margin-right: 15px; }
-
-    /* 頁尾 */
-    footer { text-align: center; padding: 30px; border-top: 1px solid var(--glass-border); color: #555; font-size: 0.9rem; }
-
-    /* --- 手機版適配 --- */
-    @media screen and (max-width: 768px) {
-      header { flex-direction: column; padding: 15px; gap: 15px; }
-      .nav-links { flex-wrap: wrap; justify-content: center; gap: 15px; }
-      .hero-title { font-size: 2.2rem; }
-      .timeline::after { left: 20px; }
-      .timeline-item { width: 100%; padding-left: 50px; padding-right: 0; text-align: left; }
-      .left::after, .right::after { left: 14px; }
-      .right { left: 0; }
-    }
+    :root{--bg-dark:#0A0B0E;--gold-main:#D4AF37;--gold-hover:#F3E5AB;--glass-bg:rgba(15,17,21,0.75);--glass-border:rgba(212,175,55,0.2);--text-main:#F8F9FA;}
+    *{margin:0;padding:0;box-sizing:border-box;} body{font-family:'Helvetica Neue','Optima',sans-serif;background:var(--bg-dark);color:var(--text-main);overflow-x:hidden;}
+    #bgCanvas{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:-1;}
+    header{position:fixed;top:0;width:100%;z-index:100;background:rgba(10,11,14,0.85);backdrop-filter:blur(15px);border-bottom:1px solid var(--glass-border);padding:15px 40px;display:flex;justify-content:space-between;align-items:center;}
+    .logo{font-size:1.2rem;font-weight:bold;color:var(--gold-main);letter-spacing:2px;text-decoration:none;}
+    .nav-links{display:flex;gap:20px;align-items:center;} .nav-links a{color:var(--text-main);text-decoration:none;font-size:15px;transition:0.3s;} .nav-links a:hover{color:var(--gold-main);}
+    .nav-btn{padding:8px 20px;border:1px solid var(--gold-main);border-radius:6px;color:var(--gold-main)!important;font-weight:bold;} .nav-btn:hover{background:var(--gold-main);color:var(--bg-dark)!important;}
+    main{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:100vh;text-align:center;}
+    h1{font-size:3.5rem;font-weight:300;letter-spacing:8px;color:var(--gold-main);text-shadow:0 0 30px rgba(212,175,55,0.3);margin-bottom:20px;}
+    p.subtitle{font-size:1.2rem;color:#8A92A3;letter-spacing:3px;margin-bottom:40px;}
+    .btn-group{display:flex;gap:20px;}
+    .btn-primary{padding:15px 35px;background:var(--gold-main);color:var(--bg-dark);text-decoration:none;font-weight:bold;border-radius:8px;letter-spacing:2px;transition:0.3s;}
+    .btn-primary:hover{box-shadow:0 0 20px rgba(212,175,55,0.4);transform:translateY(-3px);}
+    .btn-outline{padding:15px 35px;border:1px solid var(--gold-main);color:var(--gold-main);text-decoration:none;font-weight:bold;border-radius:8px;letter-spacing:2px;transition:0.3s;}
+    .btn-outline:hover{background:rgba(212,175,55,0.1);transform:translateY(-3px);}
+    @media(max-width:768px){header{flex-direction:column;gap:15px;} .nav-links{flex-wrap:wrap;justify-content:center;} h1{font-size:2.2rem;} .btn-group{flex-direction:column;}}
   </style>
 </head>
 <body>
-
-  <!-- JavaScript 動態 3D 背景 (與 order.html 完全相同) -->
   <canvas id="bgCanvas"></canvas>
-
-  <!-- 置頂導覽列 -->
   <header>
-    <a href="#home" class="logo">WHALE STUDIO</a>
+    <a href="index.html" class="logo">WHALE STUDIO</a>
     <div class="nav-links">
-      <a href="#about">關於我們</a>
-      <a href="#products">產品開發</a>
-      <a href="#contact">聯絡我們</a>
-      <!-- 導向至表單頁面 -->
-      <a href="order.html" class="nav-btn">線上訂製評估</a>
+      <a href="index.html" style="color:var(--gold-main)">首頁</a> 
+      <a href="about.html">關於我們</a> 
+      <a href="products.html">產品開發</a>
+      <a href="contact.html">聯絡我們</a> 
+      <a href="order.html" class="nav-btn">線上訂製</a>
     </div>
   </header>
-
-  <!-- 首頁主視覺 -->
-  <section id="home">
-    <div class="container">
-      <h1 class="hero-title">威鯨數位空間</h1>
-      <div class="hero-subtitle">BEYOND IMAGINATION | 3D原力，超越想像</div>
-      <div class="hero-box">
-        3D Design + 3D Scan + 3D Printer + 3R(VR/AR/MR)
-      </div>
-      <br>
-      <a href="order.html" class="cta-button">開啟專屬訂製</a>
+  <main>
+    <h1>威鯨數位空間</h1>
+    <p class="subtitle">BEYOND IMAGINATION | 3D原力，超越想像</p>
+    <div class="btn-group">
+      <a href="about.html" class="btn-primary">探索威鯨</a>
+      <a href="products.html" class="btn-outline">我們的服務</a>
     </div>
-  </section>
-
-  <!-- 關於我們 / 公司簡介 -->
-  <section id="about">
-    <div class="container">
-      <h2 class="section-title">關於威鯨</h2>
-      
-      <div class="about-grid">
-        <div class="card">
-          <h3>願景 Vision</h3>
-          <p>打開潘朵拉的盒子，實踐天馬行空的想像。團隊熱愛學習與探索新事物，致力於電腦3D繪圖及數位視覺化應用，期許創造優質的服務與美好的產品。</p>
-        </div>
-        <div class="card">
-          <h3>使命 Mission</h3>
-          <p>3D原力，超越想像。以數位內容為核心，空間美學為概念，用創意加值解決問題。</p>
-        </div>
-        <div class="card">
-          <h3>理念 Philosophy</h3>
-          <p>客戶第一、品質至上、創新優先。自 1995 年起，為建設公司、設計事務所及企劃公司提供專業的視覺化服務。</p>
-        </div>
-      </div>
-
-      <!-- 公司進程 -->
-      <div class="timeline">
-        <div class="timeline-item left">
-          <div class="timeline-content">
-            <h4>1995</h4>
-            <p>成立威鯨電腦影像工作室，致力於電腦 3D 繪圖及數位視覺化應用。</p>
-          </div>
-        </div>
-        <div class="timeline-item right">
-          <div class="timeline-content">
-            <h4>2007</h4>
-            <p>成立「3D列印」部門，推出業界首創「建築模型3D列印」服務。</p>
-          </div>
-        </div>
-        <div class="timeline-item left">
-          <div class="timeline-content">
-            <h4>2016</h4>
-            <p>成立「虛擬實境」部門，提供新世代 VR 沉浸式體驗服務。</p>
-          </div>
-        </div>
-        <div class="timeline-item right">
-          <div class="timeline-content">
-            <h4>2017</h4>
-            <p>成立「3D掃描」部門，提供全尺寸數位3D掃描及全彩列印解決方案。</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 產品開發 -->
-  <section id="products">
-    <div class="container">
-      <h2 class="section-title">產品與開發領域</h2>
-      <div class="product-grid">
-        <div class="product-card">
-          <div class="product-info">
-            <h3>3D 視覺化設計</h3>
-            <p>包含建築透視圖、室內及景觀透視圖、電腦 3D 動畫與多媒體製作，精準傳達空間美學與設計理念。</p>
-          </div>
-        </div>
-        <div class="product-card">
-          <div class="product-info">
-            <h3>高精度 3D 列印</h3>
-            <p>突破傳統工藝限制，提供建築模型、產品打樣與文創藝術品之全彩 3D 列印服務。</p>
-          </div>
-        </div>
-        <div class="product-card">
-          <div class="product-info">
-            <h3>數位 3D 掃描</h3>
-            <p>提供人像、寵物、藝術雕塑與空間環境之全尺寸逆向工程與高精度 3D 掃描建檔。</p>
-          </div>
-        </div>
-        <div class="product-card">
-          <div class="product-info">
-            <h3>XR 虛擬實境應用</h3>
-            <p>結合 VR / AR / MR 技術，將傳統 3D 模型升級為可互動之沉浸式虛擬空間，引領數位新體驗。</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 聯絡我們 -->
-  <section id="contact">
-    <div class="container">
-      <h2 class="section-title">聯絡我們</h2>
-      <div class="contact-wrap">
-        <div class="contact-info">
-          <p><span>服務時間</span> 週一至週五 09:00 - 18:00</p>
-          <p><span>業務信箱</span> contact@whale-digital.com</p>
-          <p><span>客服專線</span> (02) 1234-5678</p>
-          <br>
-          <p style="color: var(--text-muted); font-size: 0.9rem;">* 有客製化 3D 建模需求，歡迎直接點擊上方導覽列之「線上訂製評估」填寫需求單。</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 頁尾 -->
-  <footer>
-    <p>&copy; 2026 Whale Digital Space Co., Ltd. 威鯨數位空間有限公司 All Rights Reserved.</p>
-  </footer>
-
-  <script>
-    /* =========================================
-       背景 JS 動畫特效 (3D 建模頂點與連線)
-       確保與 order.html 背景無縫統一
-       ========================================= */
-    const canvas = document.getElementById('bgCanvas');
-    const ctx = canvas.getContext('2d');
-    let width, height, particles;
-
-    function initCanvas() {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-      particles = [];
-      let particleCount = Math.floor((width * height) / 12000); 
-      for(let i = 0; i < particleCount; i++) {
-        particles.push(new Particle());
-      }
-    }
-
-    class Particle {
-      constructor() {
-        this.x = Math.random() * width;
-        this.y = Math.random() * height;
-        this.vx = (Math.random() - 0.5) * 0.8; 
-        this.vy = (Math.random() - 0.5) * 0.8;
-        this.radius = Math.random() * 2 + 1;
-      }
-      update() {
-        this.x += this.vx;
-        this.y += this.vy;
-        if(this.x < 0 || this.x > width) this.vx *= -1;
-        if(this.y < 0 || this.y > height) this.vy *= -1;
-      }
-      draw() {
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(212, 175, 55, 0.6)';
-        ctx.fill();
-      }
-    }
-
-    function animate() {
-      requestAnimationFrame(animate);
-      ctx.clearRect(0, 0, width, height);
-      
-      for(let i = 0; i < particles.length; i++) {
-        particles[i].update();
-        particles[i].draw();
-        for(let j = i + 1; j < particles.length; j++) {
-          let dx = particles[i].x - particles[j].x;
-          let dy = particles[i].y - particles[j].y;
-          let distance = Math.sqrt(dx * dx + dy * dy);
-          
-          if(distance < 120) {
-            ctx.beginPath();
-            ctx.strokeStyle = `rgba(212, 175, 55, ${1 - distance/120})`; 
-            ctx.lineWidth = 0.8;
-            ctx.moveTo(particles[i].x, particles[i].y);
-            ctx.lineTo(particles[j].x, particles[j].y);
-            ctx.stroke();
-          }
-        }
-      }
-    }
-
-    window.addEventListener('resize', initCanvas);
-    initCanvas();
-    animate();
-  </script>
+  </main>
+  <script>const c=document.getElementById('bgCanvas'),ctx=c.getContext('2d');let w,h,pts;function init(){w=c.width=innerWidth;h=c.height=innerHeight;pts=[];for(let i=0;i<w*h/12000;i++)pts.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.8,vy:(Math.random()-.5)*.8,r:Math.random()*2+1});}function anim(){requestAnimationFrame(anim);ctx.clearRect(0,0,w,h);for(let i=0;i<pts.length;i++){let p=pts[i];p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.28);ctx.fillStyle='rgba(212,175,55,0.6)';ctx.fill();for(let j=i+1;j<pts.length;j++){let d=Math.hypot(p.x-pts[j].x,p.y-pts[j].y);if(d<120){ctx.beginPath();ctx.strokeStyle=`rgba(212,175,55,${1-d/120})`;ctx.lineWidth=.8;ctx.moveTo(p.x,p.y);ctx.lineTo(pts[j].x,pts[j].y);ctx.stroke();}}}}window.onresize=init;init();anim();</script>
 </body>
 </html>
