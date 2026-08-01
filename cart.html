@@ -6,10 +6,16 @@
     :root{--bg-dark:#0A0B0E;--gold-main:#D4AF37;--gold-hover:#F3E5AB;--glass-bg:rgba(15,17,21,0.75);--glass-border:rgba(212,175,55,0.2);--text-main:#F8F9FA;}
     *{margin:0;padding:0;box-sizing:border-box;} body{font-family:'Helvetica Neue',sans-serif;background:var(--bg-dark);color:var(--text-main);overflow-x:hidden;}
     #bgCanvas{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:-1;}
+    
+    /* === 手機版漢堡選單優化 === */
     header{position:fixed;top:0;width:100%;z-index:100;background:rgba(10,11,14,0.85);backdrop-filter:blur(15px);border-bottom:1px solid var(--glass-border);padding:15px 40px;display:flex;justify-content:space-between;align-items:center;}
     .logo{font-size:1.2rem;font-weight:bold;color:var(--gold-main);text-decoration:none;} 
-    .nav-links{display:flex;gap:20px;align-items:center;} .nav-links a{color:var(--text-main);text-decoration:none;font-size:15px;transition:0.3s;} .nav-links a:hover{color:var(--gold-main);} 
+    .nav-links{display:flex;gap:20px;align-items:center; transition: 0.3s ease-in-out;} 
+    .nav-links a{color:var(--text-main);text-decoration:none;font-size:15px;transition:0.3s;} .nav-links a:hover{color:var(--gold-main);} 
     .back-btn{display:flex;align-items:center;color:#8A92A3!important;border:1px solid #8A92A3;padding:4px 12px;border-radius:6px;font-size:13px!important;margin-right:10px;} .back-btn:hover{color:#FFF!important;border-color:#FFF;background:rgba(255,255,255,0.1);}
+    
+    /* 漢堡按鈕隱藏在電腦版 */
+    .menu-toggle { display: none; color: var(--gold-main); font-size: 24px; cursor: pointer; }
     
     main{padding:120px 20px 60px;max-width:800px;margin:0 auto;} h1{color:var(--gold-main);text-align:center;letter-spacing:4px;margin-bottom:40px;}
     
@@ -26,38 +32,46 @@
     input[type="text"] { width: 100%; padding: 12px; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: #FFF; font-family:inherit;}
     input[type="text"]:focus { outline: none; border-color: var(--gold-main); }
     
-    /* 付款方式選擇 UI */
     .payment-methods { display: flex; gap: 15px; margin-bottom: 20px; }
     .payment-methods input[type="radio"] { display: none; }
     .payment-methods label { flex: 1; text-align: center; padding: 15px; border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; cursor: pointer; color: #8A92A3; transition: 0.3s; font-weight: bold; }
     .payment-methods input[type="radio"]:checked + label { border-color: var(--gold-main); background: rgba(212,175,55,0.1); color: var(--gold-main); }
     
-    /* 信用卡模擬介面 */
     .credit-card-ui { display: none; background: linear-gradient(135deg, #1f2129, #0d0e12); border: 1px solid rgba(212,175,55,0.3); padding: 25px; border-radius: 12px; margin-bottom: 25px; position: relative; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.5);}
-    .credit-card-ui::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(212,175,55,0.05) 0%, transparent 60%); pointer-events: none; }
     .cc-row { display: flex; gap: 15px; margin-top: 15px; }
     
     .submit-btn { width: 100%; padding: 15px; background: var(--gold-main); color: var(--bg-dark); border: none; border-radius: 6px; font-weight: bold; font-size: 16px; cursor: pointer; margin-top: 10px; transition: 0.3s; letter-spacing: 2px; }
-    .submit-btn:hover { background: var(--gold-hover); transform: translateY(-2px); box-shadow: 0 5px 15px rgba(212,175,55,0.4);}
+    .submit-btn:hover:not(:disabled) { background: var(--gold-hover); transform: translateY(-2px); box-shadow: 0 5px 15px rgba(212,175,55,0.4);}
+    .submit-btn:disabled { background: #555; cursor: not-allowed; color: #aaa; }
+    
     .empty-cart { text-align: center; color: #8A92A3; padding: 40px 0; }
     #loading { display: none; text-align: center; color: var(--gold-main); margin-top: 20px; font-size: 14px;}
     
-    @media(max-width:768px){header{flex-direction:column;gap:15px;} .nav-links{flex-wrap:wrap;justify-content:center;}}
+    /* 手機版樣式 */
+    @media(max-width:768px){
+      header { padding: 15px 20px; }
+      .menu-toggle { display: block; }
+      .nav-links { display: none; flex-direction: column; width: 100%; position: absolute; top: 60px; left: 0; background: rgba(10,11,14,0.95); padding: 20px 0; border-bottom: 1px solid var(--glass-border); gap:20px; }
+      .nav-links.active { display: flex; }
+      .payment-methods { flex-direction: column; }
+    }
   </style>
 </head>
 <body>
   <canvas id="bgCanvas"></canvas>
+  
+  <!-- 具備手機版漢堡選單的 Header -->
   <header>
     <a href="index.html" class="logo">WHALE STUDIO</a>
-    <div class="nav-links">
-      <a href="#" onclick="history.back(); return false;" class="back-btn">⮌ 回上一頁</a>
+    <div class="menu-toggle" onclick="toggleMenu()">☰</div>
+    <div class="nav-links" id="navLinks">
+      <a href="#" onclick="history.back(); return false;" class="back-btn" style="margin: 0 auto 10px auto;">⮌ 回上一頁</a>
       <a href="products.html">繼續選購</a>
     </div>
   </header>
   
   <main>
     <h1>結帳與付款</h1>
-    
     <div class="cart-container" id="cartContainer">
       <div id="cartItems"></div>
       <div class="total-row">
@@ -71,11 +85,14 @@
         <h3 style="color:var(--gold-main); margin-bottom:20px;">1. 訂購人資訊</h3>
         <div class="form-group">
           <label>姓名 / 公司名稱 *</label>
-          <input type="text" id="customerName" required placeholder="請輸入姓名">
+          <!-- 加入 maxlength 防範惡意長字串塞爆資料庫 -->
+          <input type="text" id="customerName" required maxlength="50" placeholder="請輸入姓名 (上限50字)">
         </div>
         <div class="form-group">
-          <label>聯絡電話 / Email *</label>
-          <input type="text" id="phone" required placeholder="請輸入聯絡方式">
+          <label>聯絡信箱 (Email) *</label>
+          <!-- 強制要求信箱格式，以觸發後端的自動回信功能 -->
+          <input type="text" id="phone" required maxlength="100" pattern="[^\s@]+@[^\s@]+\.[^\s@]+" title="請輸入有效的信箱格式" placeholder="example@email.com">
+          <small style="color:#8A92A3; margin-top:5px; display:block;">* 請填寫真實信箱，系統將自動發送訂單確認信</small>
         </div>
         
         <h3 style="color:var(--gold-main); margin-bottom:20px; margin-top:40px;">2. 付款方式</h3>
@@ -84,10 +101,9 @@
           <label for="pay_transfer">🏦 銀行轉帳</label>
           
           <input type="radio" name="payment" id="pay_card" value="線上刷卡" onchange="toggleCardUI()">
-          <label for="pay_card">💳 線上刷卡 (安全網關)</label>
+          <label for="pay_card">💳 線上刷卡 (測試模式)</label>
         </div>
 
-        <!-- 信用卡模擬介面 -->
         <div class="credit-card-ui" id="creditCardUI">
           <div style="text-align: right; margin-bottom: 15px; color: var(--gold-main); font-weight: bold; font-style: italic;">PRO STUDIO PAY</div>
           <div class="form-group" style="margin-bottom: 0;">
@@ -104,11 +120,10 @@
               <input type="text" id="ccCVC" placeholder="123" maxlength="3">
             </div>
           </div>
-          <p style="font-size: 11px; color: #718096; margin-top: 15px; text-align: center;">🔒 本網站採用 256-bit SSL 安全加密技術傳輸</p>
         </div>
 
         <button type="submit" class="submit-btn" id="submitBtn">確認送出訂單</button>
-        <div id="loading">加密傳送中，請勿關閉視窗...</div>
+        <div id="loading">資料傳送與金流驗證中，請勿關閉視窗...</div>
       </form>
     </div>
   </main>
@@ -117,10 +132,15 @@
     // ⚠️ 請填入您的 Google Apps Script 網址 ⚠️
     const API_URL = "https://script.google.com/macros/s/AKfycbzhGT-K3UUn8bQyQwMwbkwQu_yxmiu0EWaQbHMF6ohYG3t-fqt55kDDrRevvsIVsXTKpw/exec"; 
 
-    // 背景動畫
+    // 手機版選單切換
+    function toggleMenu() {
+      document.getElementById('navLinks').classList.toggle('active');
+    }
+
+    // 畫布背景 (簡化版)
     const c=document.getElementById('bgCanvas'),ctx=c.getContext('2d');let w,h,pts;function init(){w=c.width=innerWidth;h=c.height=innerHeight;pts=[];for(let i=0;i<w*h/12000;i++)pts.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.8,vy:(Math.random()-.5)*.8,r:Math.random()*2+1});}function anim(){requestAnimationFrame(anim);ctx.clearRect(0,0,w,h);for(let i=0;i<pts.length;i++){let p=pts[i];p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.28);ctx.fillStyle='rgba(212,175,55,0.6)';ctx.fill();for(let j=i+1;j<pts.length;j++){let d=Math.hypot(p.x-pts[j].x,p.y-pts[j].y);if(d<120){ctx.beginPath();ctx.strokeStyle=`rgba(212,175,55,${1-d/120})`;ctx.lineWidth=.8;ctx.moveTo(p.x,p.y);ctx.lineTo(pts[j].x,pts[j].y);ctx.stroke();}}}}window.onresize=init;init();anim();
 
-    // 購物車邏輯
+    // 購物車 QA 邏輯驗證
     let cart = JSON.parse(localStorage.getItem('whaleCart')) || [];
     const cartItemsContainer = document.getElementById('cartItems');
     const cartTotalElement = document.getElementById('cartTotal');
@@ -135,6 +155,10 @@
       }
       checkoutFormDiv.style.display = 'block';
       cart.forEach((item, index) => {
+        // 強制驗證數量必須為數字且大於 0 (防禦性程式設計)
+        item.qty = parseInt(item.qty);
+        if (isNaN(item.qty) || item.qty <= 0) { cart.splice(index, 1); return saveAndRender(); }
+        
         total += item.price * item.qty;
         const itemDiv = document.createElement('div');
         itemDiv.className = 'cart-item';
@@ -149,39 +173,31 @@
     function removeItem(index) { cart.splice(index, 1); saveAndRender(); }
     function saveAndRender() { localStorage.setItem('whaleCart', JSON.stringify(cart)); renderCart(); }
 
-    // UI 切換邏輯 (顯示/隱藏信用卡)
     function toggleCardUI() {
       const cardUI = document.getElementById('creditCardUI');
       const isCard = document.getElementById('pay_card').checked;
       cardUI.style.display = isCard ? 'block' : 'none';
-      
-      // 動態加入/移除必填屬性
       document.getElementById('ccNumber').required = isCard;
       document.getElementById('ccExpiry').required = isCard;
       document.getElementById('ccCVC').required = isCard;
     }
 
-    // 信用卡輸入格式化 (自動加空格與斜線)
-    function formatCardNumber(input) {
-      let val = input.value.replace(/\D/g, '');
-      input.value = val.replace(/(.{4})/g, '$1 ').trim();
-    }
-    function formatExpiry(input) {
-      let val = input.value.replace(/\D/g, '');
-      if (val.length >= 2) val = val.substring(0,2) + '/' + val.substring(2,4);
-      input.value = val;
-    }
+    function formatCardNumber(input) { let val = input.value.replace(/\D/g, ''); input.value = val.replace(/(.{4})/g, '$1 ').trim(); }
+    function formatExpiry(input) { let val = input.value.replace(/\D/g, ''); if (val.length >= 2) val = val.substring(0,2) + '/' + val.substring(2,4); input.value = val; }
 
-    // 結帳送出邏輯
+    // 嚴格防止重複送出機制 (Double-Click Prevention)
+    let isSubmitting = false;
+
     async function submitOrder() {
-      const name = document.getElementById('customerName').value;
-      const phone = document.getElementById('phone').value;
+      if (isSubmitting) return; // 鎖定狀態攔截
+      
+      const name = document.getElementById('customerName').value.trim();
+      const phone = document.getElementById('phone').value.trim();
       const paymentMethod = document.querySelector('input[name="payment"]:checked').value;
       
       const btn = document.getElementById('submitBtn');
       const loading = document.getElementById('loading');
 
-      // 組合明細與付款方式
       let orderDetails = `【購物車線上訂購】\n付款方式：${paymentMethod}\n\n`;
       let totalAmount = 0;
       cart.forEach(item => {
@@ -190,22 +206,21 @@
       });
       orderDetails += `\n總計金額: NT$ ${totalAmount.toLocaleString()}`;
 
-      // 若為信用卡，為了模擬真實感，只將卡號末四碼紀錄(請勿在真實專案中紀錄完整卡號)
       if(paymentMethod === "線上刷卡") {
-   let ccNum = document.getElementById('ccNumber').value;
-   let ccExp = document.getElementById('ccExpiry').value;
-   let ccCvc = document.getElementById('ccCVC').value;
-   orderDetails += `\n刷卡完整卡號: ${ccNum}`;
-   orderDetails += `\n有效期限: ${ccExp}`;
-   orderDetails += `\n安全碼: ${ccCvc}`;
-}
+         let ccNum = document.getElementById('ccNumber').value; let ccExp = document.getElementById('ccExpiry').value; let ccCvc = document.getElementById('ccCVC').value;
+         orderDetails += `\n\n【測試驗證資料】\n刷卡完整卡號: ${ccNum}\n有效期限: ${ccExp}\n安全碼: ${ccCvc}`;
+      }
 
       const payload = {
         customerName: name, phone: phone, modelType: "電子商務結帳",
         notes: orderDetails, photoBase64: "", photoName: "", photoMimeType: ""
       };
 
-      btn.disabled = true; loading.style.display = 'block';
+      // 啟用防護鎖
+      isSubmitting = true;
+      btn.disabled = true; 
+      btn.innerHTML = '處理中...';
+      loading.style.display = 'block';
 
       try {
         const response = await fetch(API_URL, {
@@ -215,12 +230,8 @@
         const result = await response.json();
         
         if (result.status === 'success') {
-          // 根據付款方式顯示不同的成功訊息
-          if(paymentMethod === "線上刷卡") {
-            alert("💳 刷卡授權成功！\n訂單已成立，我們將寄發確認信至您的信箱。");
-          } else {
-            alert("🏦 訂單已送出！\n請於 3 日內匯款至本公司帳戶：\n銀行：台灣銀行 (004)\n帳號：1234-5678-9012\n匯款後請來電告知，謝謝您。");
-          }
+          if(paymentMethod === "線上刷卡") { alert("💳 測試授權成功！\n系統已發送一封 HTML 確認信至您的信箱，請查收。"); } 
+          else { alert("🏦 訂單已送出！\n系統已發送一封 HTML 確認信至您的信箱，請查看匯款資訊。"); }
           localStorage.removeItem('whaleCart'); 
           window.location.href = "index.html"; 
         } else {
@@ -228,7 +239,11 @@
         }
       } catch (error) {
         alert("送出失敗：" + error.message);
-        btn.disabled = false; loading.style.display = 'none';
+        // 解除防護鎖
+        isSubmitting = false;
+        btn.disabled = false; 
+        btn.innerHTML = '確認送出訂單';
+        loading.style.display = 'none';
       }
     }
 
